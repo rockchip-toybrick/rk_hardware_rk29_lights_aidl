@@ -9,6 +9,8 @@ cc_binary {
         "liblog",
         "libbinder_ndk",
         "android.hardware.light-V1-ndk_platform",
+        "libtinyxml2",
+        "libcutils",
     ],
     srcs: [
         "Lights.cpp",
