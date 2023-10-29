@@ -29,7 +29,7 @@ namespace light {
 class BacklightPath {
 public:
     int physic_id;
-    const char* backlight_path;
+    char backlight_path[128];
 };
 
 class Lights : public BnLights {
@@ -40,7 +40,7 @@ private:
     void addLight(int const ordinal, LightType const type);
     void addLight(int const ordinal, LightType const type, int id);
     std::vector<HwLight> _lights;
-    std::vector<BacklightPath> _backlights;
+    std::vector<BacklightPath*> _backlights;
 };
 
 }  // namespace light

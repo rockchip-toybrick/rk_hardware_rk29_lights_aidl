@@ -37,7 +37,7 @@ namespace android {
 namespace hardware {
 namespace light {
 
-static int init_display_backlight_path(vector<BacklightPath> *vector) {
+static int init_display_backlight_path(vector<BacklightPath*> *vector) {
     tinyxml2::XMLDocument doc;
     doc.LoadFile(XML_DISPLAY);
     tinyxml2::XMLElement *root = doc.RootElement();
@@ -56,9 +56,9 @@ static int init_display_backlight_path(vector<BacklightPath> *vector) {
             if (access(path_backlight, F_OK) < 0) {
                 continue;
             } else {
-                BacklightPath backlightpath;
-                backlightpath.physic_id = physic_id;
-                backlightpath.backlight_path = path_backlight;
+                BacklightPath *backlightpath = new BacklightPath();
+                backlightpath->physic_id = physic_id;
+                strcpy(backlightpath->backlight_path, path_backlight);
                 vector->push_back(backlightpath);
             }
         }
@@ -216,8 +216,8 @@ ndk::ScopedAStatus Lights::setLightState(int id, const HwLightState& state) {
     }
     // Set lights.
     for (auto i = _backlights.begin(); i != _backlights.end(); i++) {
-        if (i->physic_id == id) {
-            path = const_cast<char*>(i->backlight_path);
+        if ((*i)->physic_id == id) {
+            path = const_cast<char*>((*i)->backlight_path);
             break;
         }
     }
@@ -268,10 +268,13 @@ ndk::ScopedAStatus Lights::getLights(std::vector<HwLight>* lights) {
     ALOGI("Lights reporting supported lights");
     _lights.clear();
     if (isCarProduct()) {
+        for (auto i = _backlights.begin(); i != _backlights.end(); i++) {
+            delete *i;
+        }
         _backlights.clear();
         init_display_backlight_path(&_backlights);
         for (auto i = _backlights.begin(); i != _backlights.end(); i++) {
-            addLight(0, LightType::BACKLIGHT, i->physic_id);
+            addLight(0, LightType::BACKLIGHT, (*i)->physic_id);
         }
     } else {
         if (access_backlight() == 0) {
